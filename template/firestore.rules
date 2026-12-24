@@ -1,0 +1,44 @@
+rules_version = '2';
+// 기본은 모두 막혀 있고, 아래에 적은 것만 열립니다.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signed() { return request.auth != null; }
+    // 강사: admins 컬렉션에 문서 ID가 자기 Google 이메일인 문서가 있는 사람
+    function teacher() {
+      return signed() && request.auth.token.get('email', '') != ''
+        && request.auth.token.get('email_verified', false) == true
+        && exists(/databases/$(database)/documents/admins/$(request.auth.token.email));
+    }
+    // act 모양: 반ID__활동ID. 수업이 열려 있고 마감하지 않은 활동만 받습니다.
+    function accepting(act) {
+      let p = act.split('__');
+      return get(/databases/$(database)/documents/sessions/$(p[0])).data.get('closed', {}).get(p[1], false) != true;
+    }
+
+    // 강사 명단은 Firebase 콘솔에서만 고칩니다.
+    match /admins/{email} {
+      allow get: if signed() && request.auth.token.get('email', '') == email;
+    }
+    // 진도와 마감 상태
+    match /sessions/{cls} {
+      allow get: if signed();
+      allow write: if teacher();
+    }
+    // 강사가 공개한 결과
+    match /pub/{act} {
+      allow get: if signed();
+      allow write: if teacher();
+    }
+    // 학생 응답: 자기 것만 쓰고 읽습니다. 전체는 강사만 봅니다.
+    match /resp/{act}/u/{uid} {
+      allow get: if teacher() || (signed() && request.auth.uid == uid);
+      allow list, delete: if teacher();
+      allow create, update: if signed() && request.auth.uid == uid && accepting(act)
+        && request.resource.data.keys().hasOnly(['who', 'data', 'at'])
+        && request.resource.data.keys().hasAll(['who', 'data', 'at'])
+        && request.resource.data.who is string && request.resource.data.who.size() <= 20
+        && request.resource.data.data is string && request.resource.data.data.size() <= 6000
+        && request.resource.data.at == request.time;
+    }
+  }
+}
