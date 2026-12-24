@@ -10,7 +10,7 @@
   try { s = { ...BLANK, ...JSON.parse(localStorage.getItem(KEY)) }; } catch {}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch {} };
   const set = (p, redraw = true) => { s = { ...s, ...p }; save(); if (redraw) draw(); };
-  const STEPS = ["유형", "수업 정보", "도구", "프롬프트", "설정"];
+  const STEPS = ["수업 모습", "수업 정보", "만들 도구", "AI에 보낼 글", "마무리"];
 
   let timer;
   function toast(m) { const t = $("#toast"); t.textContent = m; t.classList.add("on"); clearTimeout(timer); timer = setTimeout(() => t.classList.remove("on"), 2600); }
@@ -31,11 +31,11 @@
   const VIEW = [
     () => {
       const show = QUESTIONS.filter((_, i) => i === 0 || (i === 1 && s.q1 === "yes") || (i === 2 && s.q1 === "yes" && s.q2 === "yes"));
-      return [el("h1", {}, "어떤 수업 도구가 필요한가요?"), el("p", { class: "lead" }, "질문 세 개에 답하면 맞는 유형을 골라 드립니다."),
+      return [el("h1", {}, "수업에서 어떻게 쓰나요?"), el("p", { class: "lead" }, "질문에 답하면 알맞은 방식을 골라 드립니다. 컴퓨터 용어는 몰라도 됩니다."),
         show.map((q) => el("fieldset", {}, el("legend", {}, q.q), el("div", { class: "yn" }, ["yes", "no"].map((v) => el("button", { type: "button", id: `${q.key}-${v}`, class: "pick", "aria-pressed": String(s[q.key] === v), onclick: () => answer(q.key, v) }, q[v]))))),
-        el("div", { class: "types", role: "group", "aria-label": "유형" }, Object.entries(TYPES).map(([k, t]) => el("button", { type: "button", id: "type-" + k, class: "type", "aria-pressed": String(s.type === k), onclick: () => set({ type: k }) },
-          el("b", {}, t.name), el("span", {}, t.when), el("small", {}, "예: " + t.ex), el("small", {}, `배포 ${t.deploy} · 저장 ${t.db}`)))),
-        el("p", { class: "hint" }, "이미 정했다면 유형을 바로 눌러도 됩니다.")];
+        el("div", { class: "types", role: "group", "aria-label": "만들 수 있는 도구" }, Object.entries(TYPES).map(([k, t]) => el("button", { type: "button", id: "type-" + k, class: "type", "aria-pressed": String(s.type === k), onclick: () => set({ type: k }) },
+          el("b", {}, t.name), el("span", {}, "예: " + t.ex), el("small", {}, el("i", {}, "여는 방법"), t.open), el("small", {}, el("i", {}, "학생이 쓴 내용"), t.data)))),
+        s.type ? el("div", { class: "tpl", id: "how" }, el("h2", {}, "이렇게 만들어요"), el("p", {}, TYPES[s.type].how), el("small", {}, "AI에게 말할 때 쓰는 이름: " + TYPES[s.type].tech)) : el("p", { class: "hint" }, "질문에 답하지 않고 원하는 카드를 바로 눌러도 됩니다.")];
     },
     () => [el("h1", {}, "어떤 수업인가요?"), el("p", { class: "lead" }, "아는 것만 적어도 됩니다. 적은 내용은 이 브라우저에만 저장됩니다."),
       el("div", { class: "grid" }, field("grade", "학년이나 대상", "예: 초등학교 5학년"), field("subject", "과목", "예: 과학"), field("time", "수업 시간", "예: 40분 2차시"), field("people", "인원", "예: 28")),
@@ -46,14 +46,14 @@
       field("note", "더 알려 줄 것", "예: 학교 태블릿을 씁니다. 색은 파란색 계열로", true)],
     () => {
       const host = s.type === "B" || s.type === "D";
-      return [el("h1", {}, "무엇으로 만드나요?"), el("p", { class: "lead" }, "고른 도구에 맞춰 프롬프트와 설정 순서가 달라집니다."),
-        el("fieldset", {}, el("legend", {}, "생성형 AI"), radios("ai", AIS, s.ai, (v) => set({ ai: v }, false))),
-        host && el("fieldset", {}, el("legend", {}, "배포할 곳"), radios("host", HOSTS, s.host, (v) => set({ host: v }, false))),
+      return [el("h1", {}, "무엇으로 만드나요?"), el("p", { class: "lead" }, "고른 것에 맞춰 AI에 보낼 글과 준비 순서가 달라집니다."),
+        el("fieldset", {}, el("legend", {}, "어떤 AI를 쓰나요?"), radios("ai", AIS, s.ai, (v) => set({ ai: v }, false))),
+        host && el("fieldset", {}, el("legend", {}, "웹앱을 어디에 올릴까요?"), el("p", { class: "hint" }, "학생이 링크로 들어오려면 웹앱을 인터넷에 올려야 합니다. 잘 모르겠으면 GitHub Pages를 고르세요."), radios("host", HOSTS, s.host, (v) => set({ host: v }, false))),
         host && el("div", { class: "field" }, el("label", { for: "repo" }, "주소에 쓸 이름"), el("input", { id: "repo", value: s.repo || "", placeholder: "예: solar-system", maxlength: 60, autocapitalize: "off", oninput: (e) => set({ repo: e.target.value.toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "") }, false), onchange: () => draw() }), el("small", {}, "영어 소문자, 숫자, 붙임표만 쓸 수 있습니다."))];
     },
     () => {
       const list = MAKE.prompts(s);
-      return [el("h1", {}, "순서대로 AI에 보내세요"), el("p", { class: "lead" }, "같은 대화에서 하나씩 보내고, 결과를 확인한 다음 넘어갑니다."),
+      return [el("h1", {}, "순서대로 AI에 보내세요"), el("p", { class: "lead" }, "AI에게 부탁하는 글(프롬프트)입니다. 같은 대화에서 하나씩 보내고, 결과를 확인한 다음 넘어갑니다."),
         s.type === "D" && templateBox(),
         el("ol", { class: "prompts" }, list.map((p, i) => el("li", {}, el("div", { class: "ph" }, el("h2", {}, p.title), el("button", { class: "btn primary", id: "copy-" + i, onclick: () => copy(p.text) }, "복사")), el("p", { class: "hint" }, p.why), el("pre", {}, p.text)))),
         el("button", { class: "btn", id: "dl", onclick: () => download("프롬프트.txt", list.map((p, i) => `[${i + 1}. ${p.title}]\n\n${p.text}`).join("\n\n\n")) }, "모두 파일로 받기")];
@@ -67,7 +67,7 @@
           x.id === "Dcfg" && configBox(), x.id === "Drules" && el("button", { class: "btn small", id: "copy-rules", onclick: () => copy(window.RULES) }, "규칙 복사"))))))];
     }
   ];
-  const templateBox = () => el("div", { class: "tpl" }, el("div", {}, el("h2", {}, "실시간 수업 웹앱 템플릿"), el("p", {}, "화면 연결, 제출, 결과 공개가 이미 들어 있습니다. AI에게는 수업 내용만 맡기면 됩니다.")),
+  const templateBox = () => el("div", { class: "tpl" }, el("div", {}, el("h2", {}, "미리 만들어 둔 틀(템플릿)"), el("p", {}, "화면 연결, 제출, 결과 공개가 이미 들어 있습니다. AI에게는 수업 내용만 맡기면 됩니다.")),
     el("div", { class: "row" }, el("a", { class: "btn", href: "template/demo.html", target: "_blank" }, "미리 보기"), el("a", { class: "btn", href: "template-live.zip", download: "" }, "템플릿 받기"), SITE.templateRepo && el("a", { class: "btn", href: SITE.templateRepo + "/generate", target: "_blank", rel: "noopener" }, "GitHub로 복사하기")));
   function configBox() {
     const msg = el("p", { class: "hint", role: "status", id: "cfg-msg" });
@@ -87,7 +87,7 @@
     const id = document.activeElement?.id;
     $("#steps").replaceChildren(...STEPS.map((t, i) => el("button", { type: "button", id: "step-" + i, "aria-current": i === s.step ? "step" : null, disabled: i > 0 && !s.type, onclick: () => move(i) }, el("b", {}, i + 1), t)));
     $("#view").replaceChildren(...VIEW[s.step]().flat(9).filter(Boolean));
-    $("#back").hidden = s.step === 0; const nx = $("#next"); nx.hidden = s.step === STEPS.length - 1; nx.disabled = !s.type; nx.textContent = s.step === 0 && !s.type ? "유형을 골라 주세요" : `다음: ${STEPS[s.step + 1] || ""}`;
+    $("#back").hidden = s.step === 0; const nx = $("#next"); nx.hidden = s.step === STEPS.length - 1; nx.disabled = !s.type; nx.textContent = s.step === 0 && !s.type ? "위에서 하나를 골라 주세요" : `다음: ${STEPS[s.step + 1] || ""}`;
     $("#picked").textContent = s.type ? TYPES[s.type].name : "";
     if (id) document.getElementById(id)?.focus({ preventScroll: true });
   }

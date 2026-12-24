@@ -46,7 +46,7 @@ ${how[s.ai]}` });
     const name = s.repo || "my-lesson";
     if (s.type === "D") return [
       plan(s, "학생이 활동하는 화면은 표로 정리해 주세요. 열은 화면 번호, 활동 종류(글 제출, 퀴즈, 투표, 링크 제출, 갤러리), 학생이 하는 일, 저장되는 내용입니다."),
-      { title: "수업 내용 넣기", why: s.ai === "chat" ? "받은 코드로 템플릿의 js/content.js 전체를 바꿉니다." : "템플릿 폴더나 저장소를 연 상태에서 보내세요.", text:
+      { title: "수업 내용 넣기", why: s.ai === "chat" ? "받은 코드로 템플릿의 js/content.js 전체를 바꿉니다." : "템플릿 폴더나 GitHub 저장소를 연 상태에서 보내세요.", text:
 `정리한 수업 흐름으로 실시간 수업 웹앱 템플릿의 내용을 바꿔 주세요. 고칠 파일은 js/content.js 하나입니다. 다른 파일은 고치지 마세요.
 
 ${basics(s)}
@@ -106,7 +106,7 @@ ${how[s.ai]}` },
   function deploy(s, name) {
     const h = HOSTS.find((x) => x.id === s.host).name;
     const D = s.type === "D";
-    return { title: "배포 맡기기", why: "AI가 실행하려는 명령을 읽어 보고 허용하세요.", text:
+    return { title: "인터넷에 올리기 맡기기", why: "AI가 실행하려는 명령을 읽어 보고 허용하세요.", text:
 `이 웹앱을 ${h}에 배포해 주세요. 이름은 ${name}입니다.
 
 - 빌드 과정이 없는 정적 웹앱입니다. 폴더의 맨 위를 그대로 올리면 됩니다.
@@ -128,29 +128,29 @@ ${D ? "- js/config.js에 Firebase 설정이 들어 있는지 먼저 확인하고
     if (s.type === "C") {
       add("시트와 코드", "sheet", "새 구글 시트 만들기", "시트에서 확장 프로그램 → Apps Script를 엽니다.", ["구글 시트", "https://sheets.new"]);
       add("시트와 코드", "code", "코드 붙여 넣기", "Code.gs를 바꾸고, + → HTML로 index 파일을 추가해 붙여 넣은 뒤 저장합니다.");
-      add("배포", "dep", "웹 앱으로 배포하기", "배포 → 새 배포 → 웹 앱을 고릅니다. 실행 계정은 ‘나’로 합니다. 학생이 로그인하지 않으면 액세스 권한을 ‘모든 사용자’로 합니다.");
-      add("배포", "try", "시험 제출하기", "로그인하지 않은 창에서 제출하고 시트에 한 줄이 생기는지 봅니다. 고친 뒤에는 배포 관리에서 새 버전으로 다시 배포합니다.");
-      add("배포", "many", "동시에 제출해 보기", "한 계정으로 동시에 실행되는 스크립트는 30개까지입니다. 인원이 많으면 모둠별로 나눠 제출하게 합니다.");
+      add("학생이 들어올 주소 만들기", "dep", "주소 만들기", "오른쪽 위 ‘배포’ → ‘새 배포’ → ‘웹 앱’을 누르면 학생이 들어올 주소가 생깁니다. 실행 계정은 ‘나’로 합니다. 학생이 로그인하지 않으면 액세스 권한을 ‘모든 사용자’로 합니다.");
+      add("학생이 들어올 주소 만들기", "try", "시험 제출하기", "로그인하지 않은 창에서 제출하고 시트에 한 줄이 생기는지 봅니다. 코드를 고친 뒤에는 ‘배포’ → ‘배포 관리’에서 새 버전으로 바꿔야 학생에게 보입니다.");
+      add("학생이 들어올 주소 만들기", "many", "동시에 제출해 보기", "한 계정으로 동시에 실행되는 스크립트는 30개까지입니다. 인원이 많으면 모둠별로 나눠 제출하게 합니다.");
     }
     if (D || s.type === "B") {
-      const G = "배포";
+      const G = "인터넷에 올리기";
       if (s.host === "pages") {
-        add(G, "repo", "GitHub 저장소 만들기", `이름은 ${name}, Public으로 만듭니다.`, ["새 저장소", "https://github.com/new?name=" + encodeURIComponent(name)]);
-        if (s.ai !== "repo") add(G, "up", "파일 올리기", "Add file → Upload files에 폴더 안의 파일을 모두 끌어다 놓고 Commit을 누릅니다.");
-        add(G, "pages", "Pages 켜기", "Settings → Pages에서 Branch를 main으로 고르고 Save를 누릅니다. 1~2분 뒤 주소가 나옵니다.");
+        add(G, "repo", "GitHub 저장소 만들기", `저장소는 웹앱 파일을 담는 온라인 폴더입니다. 이름은 ${name}, Public(공개)으로 만듭니다.`, ["새 저장소", "https://github.com/new?name=" + encodeURIComponent(name)]);
+        if (s.ai !== "repo") add(G, "up", "파일 올리기", "Add file → Upload files에 폴더 안의 파일을 모두 끌어다 놓고 Commit(저장)을 누릅니다.");
+        add(G, "pages", "학생이 들어올 주소 켜기", "Settings → Pages에서 Branch를 main으로 고르고 Save를 누릅니다. 1~2분 뒤 주소가 나옵니다.");
       }
-      if (s.host === "netlify") add(G, "drop", "Netlify에 폴더 올리기", "폴더를 끌어다 놓고 가입하면 주소가 유지됩니다. 고칠 때는 새로 만들지 말고 그 프로젝트의 배포 화면에 다시 놓습니다.", ["Netlify Drop", "https://app.netlify.com/drop"]);
+      if (s.host === "netlify") add(G, "drop", "Netlify에 폴더 올리기", "폴더를 끌어다 놓고 가입하면 주소가 유지됩니다. 고칠 때는 새로 만들지 말고 그 프로젝트의 Deploys 화면에 다시 놓습니다.", ["Netlify Drop", "https://app.netlify.com/drop"]);
       if (s.host === "vercel") add(G, "drop", "Vercel에 폴더 올리기", "로그인한 뒤 폴더를 놓고 이름을 정합니다. 고칠 때는 그 프로젝트 화면에 폴더를 다시 놓습니다. 강사료를 받는 수업이면 요금제 조건을 먼저 확인하세요.", ["Vercel Drop", "https://vercel.com/drop"]);
       if (s.host === "firebase") add(G, "host", "Firebase Hosting에 올리기", `PC에 Node.js를 설치하고 템플릿 폴더에서 npx firebase-tools login, 이어서 npx firebase-tools deploy --only hosting --project 프로젝트ID 를 실행합니다.${D ? "" : " 처음에는 npx firebase-tools init hosting이 필요합니다."}`, ["Node.js", "https://nodejs.org/"]);
     }
     if (D) {
-      const G = "Firebase", dom = HOSTS.find((h) => h.id === s.host).domain(name);
+      const G = "학생이 낸 것을 모으는 곳(Firebase) 연결하기", dom = HOSTS.find((h) => h.id === s.host).domain(name);
       add(G, "proj", "프로젝트 만들기", "수업마다 따로 만들면 무료 사용량과 데이터가 섞이지 않습니다.", ["Firebase 콘솔", FB]);
-      add(G, "cfg", "웹 앱 등록하고 설정값 붙여 넣기", "프로젝트 설정 → 내 앱에서 웹 앱을 등록하고, firebaseConfig 값을 아래 칸에 붙여 넣습니다.", ["프로젝트 설정", fb("settings/general")]);
+      add(G, "cfg", "내 웹앱과 이어 주기", "프로젝트 설정 → 내 앱에서 웹 앱을 등록하고, firebaseConfig 값을 아래 칸에 붙여 넣습니다.", ["프로젝트 설정", fb("settings/general")]);
       add(G, "auth", "로그인 방법 켜기", "Authentication → 로그인 방법에서 익명과 Google을 켭니다.", ["로그인 방법", fb("authentication/providers")]);
-      if (s.host !== "firebase") add(G, "dom", "승인된 도메인 추가하기", `Authentication → 설정 → 승인된 도메인에 ${dom} 을 추가합니다. 실제 배포 주소와 같은지 확인하세요.`, ["도메인 설정", fb("authentication/settings")]);
-      add(G, "store", "Firestore 만들기", "위치는 서울(asia-northeast3), 프로덕션 모드로 만듭니다.", ["Firestore", fb("firestore")]);
-      add(G, "rules", "보안 규칙 게시하기", "규칙 탭의 내용을 모두 지우고 아래에서 복사한 규칙을 붙여 넣은 뒤 게시합니다.", ["Firestore", fb("firestore")]);
+      if (s.host !== "firebase") add(G, "dom", "내 웹앱 주소 허용하기", `Authentication → 설정 → 승인된 도메인에 ${dom} 을 추가합니다. 실제 웹앱 주소와 같은지 확인하세요.`, ["도메인 설정", fb("authentication/settings")]);
+      add(G, "store", "응답을 담을 곳 만들기", "Firestore Database를 만듭니다. 위치는 서울(asia-northeast3), 프로덕션 모드로 만듭니다.", ["Firestore", fb("firestore")]);
+      add(G, "rules", "남의 응답을 못 보게 막기", "보안 규칙을 넣는 단계입니다. 규칙 탭의 내용을 모두 지우고 아래에서 복사한 규칙을 붙여 넣은 뒤 게시합니다.", ["Firestore", fb("firestore")]);
       add(G, "admin", "강사 등록하기", "데이터 탭에서 admins 컬렉션을 만들고, 문서 ID를 내 Google 이메일로 합니다. 필드는 on, 값은 true로 하나 넣습니다.");
     }
     if (s.type !== "A") add("수업 전후", "reh", "기기 두 대로 리허설하기", D ? "강사 화면은 노트북, 학생 화면은 휴대폰으로 열어 입장, 제출, 새로고침을 해 봅니다." : "휴대폰과 노트북에서 처음부터 끝까지 해 봅니다.");

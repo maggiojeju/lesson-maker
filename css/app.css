@@ -25,3 +25,4 @@ input:not([type=radio],[type=checkbox]),textarea{width:100%;min-height:48px;padd
 header strong,#reset{white-space:nowrap}
 @media(max-width:560px){#picked{display:none}}
 @media(min-width:801px){.grid{grid-template-columns:1fr 1fr}#host-pages{flex:none}.opts:has(#host-pages){grid-template-columns:1fr 1fr}}
+.type{gap:6px}.type small{margin-top:4px}.type i{display:block;font-style:normal;font-weight:700;font-size:14px}#how{gap:8px}#how small{color:var(--mute)}fieldset>.hint{margin:-4px 0 12px}
